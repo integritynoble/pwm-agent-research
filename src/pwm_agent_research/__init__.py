@@ -1,6 +1,6 @@
 from pwm_agent_core import register_agent_bundle
 from .agent import AGENT
-from .tools import onboard_tools
+from .tools.onboard_tools import onboard_tools
 
 
 def register_bundles() -> None:

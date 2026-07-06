@@ -1,13 +1,7 @@
-import importlib
+from pwm_agent_research.tools.onboard_tools import onboard_tools
+import pwm_agent_research.tools.onboard_tools as onboard_mod
 
-# `pwm_agent_research.tools` re-exports the `onboard_tools` function under the
-# same name as this submodule, shadowing the module on the package's own
-# attribute namespace. Fetch the real submodule via sys.modules (importlib
-# caches it there under its fully-qualified name) so monkeypatching its
-# private helpers (_post_form, etc.) below affects the code actually used by
-# the tool functions.
-onboard_tools = importlib.import_module("pwm_agent_research.tools.onboard_tools")
-build = onboard_tools.onboard_tools
+build = onboard_tools
 
 
 def _tools():
@@ -43,7 +37,7 @@ def test_submit_preview_works_without_token(tmp_path, monkeypatch):
 
 def test_submit_preview_no_post(tmp_path, monkeypatch):
     monkeypatch.setenv("PWM_ONBOARD_TOKEN", "pwm_abc")
-    monkeypatch.setattr(onboard_tools, "_post_form",
+    monkeypatch.setattr(onboard_mod, "_post_form",
                         lambda path, fields: (_ for _ in ()).throw(AssertionError("must not POST")))
     out = _tools()["onboard_submit"].func(
         tmp_path, artifact_type="principle", fields=_GOOD)   # confirm omitted
@@ -52,7 +46,7 @@ def test_submit_preview_no_post(tmp_path, monkeypatch):
 
 def test_submit_string_confirm_does_not_post(tmp_path, monkeypatch):
     monkeypatch.setenv("PWM_ONBOARD_TOKEN", "pwm_abc")
-    monkeypatch.setattr(onboard_tools, "_post_form",
+    monkeypatch.setattr(onboard_mod, "_post_form",
                         lambda path, fields: (_ for _ in ()).throw(AssertionError("must not POST")))
     out = _tools()["onboard_submit"].func(
         tmp_path, artifact_type="principle", fields=_GOOD, confirm="true")
@@ -65,7 +59,7 @@ def test_submit_confirm_posts(tmp_path, monkeypatch):
     def fake_post(path, fields):
         seen["path"] = path; seen["fields"] = fields
         return 200, "<div>Submission <b>accepted</b></div>"
-    monkeypatch.setattr(onboard_tools, "_post_form", fake_post)
+    monkeypatch.setattr(onboard_mod, "_post_form", fake_post)
     out = _tools()["onboard_submit"].func(
         tmp_path, artifact_type="digital-twin",
         fields={"principle_id": "P1", "operator_type": "ODE",
